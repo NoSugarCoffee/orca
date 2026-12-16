@@ -1,0 +1,21 @@
+src/renderer/src/components/plugins/page/PluginContributionActionCommand.tsx
+  s_cbde96467b157b::t_d7267474f84edf 89
+src/renderer/src/components/plugins/view/plugin-desktop-focus.ts
+  s_cbde96467b157b::t_4fa2e13d0b5ba4 1-2,9,11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "e2a2e911533a0654e4c3f3919ea38ce8e0219107",
+  "prompts": {},
+  "sessions": {
+    "s_cbde96467b157b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f7a-26c4-7de2-8cfe-46e46f3ace1a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "NoSugarCoffee <25247325+NoSugarCoffee@users.noreply.github.com>"
+    }
+  }
+}
