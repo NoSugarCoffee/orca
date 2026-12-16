@@ -1,0 +1,21 @@
+examples/plugins/desktop-selection/README.md
+  s_45be5cc0654944::t_f216777b0627c5 8,10,16,18
+examples/plugins/desktop-selection/main.mjs
+  s_45be5cc0654944::t_f216777b0627c5 3-4,13-21,31-35,47,82,90,114,119-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "3dbfdbcb836c9c3f89ed03638e04177e4e37c060",
+  "prompts": {},
+  "sessions": {
+    "s_45be5cc0654944": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28020-0be9-7db0-92b3-ebfddc8a935f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "NoSugarCoffee <25247325+NoSugarCoffee@users.noreply.github.com>"
+    }
+  }
+}
