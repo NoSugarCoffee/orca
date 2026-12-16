@@ -16,4 +16,11 @@ public struct DesktopCrop {
         height = Int(h)
         source = CGRect(x: x / scale, y: y / scale, width: w / scale, height: h / scale)
     }
+
+    // Largest scale up to `preferred` whose crop of `size` points stays within the pixel limits.
+    public static func fittingScale(_ size: CGSize, preferred: CGFloat) -> CGFloat {
+        guard size.width > 0, size.height > 0 else { return preferred }
+        let limit = min(4096 / size.width, 4096 / size.height, (4_194_304 / (size.width * size.height)).squareRoot())
+        return max(1, min(preferred, floor(limit * 100) / 100))
+    }
 }

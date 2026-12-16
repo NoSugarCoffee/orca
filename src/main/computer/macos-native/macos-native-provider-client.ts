@@ -60,9 +60,9 @@ export class MacOSNativeProviderClient {
     await this.ensureCapability('windows', 'list')
     return (await this.call('listWindows', params)) as ComputerListWindowsResult
   }
-  async desktopPick(requester: string): Promise<unknown> {
+  async desktopPick(requester: string, mode?: 'window'): Promise<unknown> {
     await this.ensureCompatible()
-    return this.send('desktopPick', { requester })
+    return this.send('desktopPick', mode ? { requester, mode } : { requester })
   }
   async desktopPickPermitted(): Promise<boolean> {
     const socket = this.socket

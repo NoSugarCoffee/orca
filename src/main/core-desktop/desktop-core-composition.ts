@@ -269,6 +269,11 @@ export async function composeDesktopCore(
   installFirstWorkRenameHookSubscription(firstWorkRenameDeps(store, runtime))
   installAgentTurnWorktreeActivity()
   await setupMainProcessPlugins(core, store)
+  if (process.platform === 'darwin') {
+    void import('../desktop-appshot/install-native-chat-appshot')
+      .then(({ startNativeChatAppshot }) => startNativeChatAppshot(store))
+      .catch(() => console.warn('[appshot] unavailable'))
+  }
   startBrowserAutomation(core, runtime, native, paths.userData)
   let releaseProviderMaintenance: () => void = () => {}
   const providerMaintenanceReady = new Promise<void>((resolve) => {

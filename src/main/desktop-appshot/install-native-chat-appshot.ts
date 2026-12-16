@@ -1,0 +1,74 @@
+import { app, globalShortcut, powerMonitor } from 'electron'
+import type { Store } from '../persistence/loading-store/store'
+import { mainWindowWebContents } from '../window/app-window-registry'
+import { isBackgroundLaunch } from '../window/activation/foreground-activation-policy'
+import {
+  NATIVE_CHAT_APPSHOT_CHANNEL,
+  type NativeChatAppshotPayload
+} from '../../shared/native-chat/appshot/native-chat-appshot'
+import { NativeChatAppshotController } from './native-chat-appshot-controller'
+
+const supported = (): boolean =>
+  process.platform === 'darwin' && Number(process.getSystemVersion().split('.')[0]) >= 14
+
+async function pickWindow(signal: AbortSignal): Promise<unknown> {
+  const { hasMacOSComputerUseExecutable } =
+    await import('../computer/macos-native/macos-native-provider-paths')
+  if (!(await hasMacOSComputerUseExecutable())) {
+    throw Object.assign(new Error('Orca Computer Use helper missing'), { code: 'helper_missing' })
+  }
+  const { createDesktopPicker } = await import('../computer/sidecar-transport/sidecar-client')
+  const picker = createDesktopPicker(signal)
+  try {
+    return await picker.pick('Appshot', 'window')
+  } finally {
+    picker.close()
+  }
+}
+
+function send(payload: NativeChatAppshotPayload): boolean {
+  const contents = mainWindowWebContents()
+  if (!contents || contents.isDestroyed()) {
+    return false
+  }
+  contents.send(NATIVE_CHAT_APPSHOT_CHANNEL, payload)
+  return true
+}
+
+/** Registers the opt-in Appshot shortcut from settings until quit. macOS desktop launches only:
+ *  background and headless launches never get a capture shortcut. */
+export function startNativeChatAppshot(
+  store: Pick<Store, 'getSettings' | 'onSettingsChanged'>
+): void {
+  if (process.platform !== 'darwin' || isBackgroundLaunch()) {
+    return
+  }
+  const controller = new NativeChatAppshotController({
+    supported,
+    register: (accelerator, run) => {
+      try {
+        return globalShortcut.register(accelerator, run)
+      } catch {
+        return false
+      }
+    },
+    unregister: (accelerator) => globalShortcut.unregister(accelerator),
+    pick: pickWindow,
+    send
+  })
+  controller.apply(store.getSettings())
+  const stop = store.onSettingsChanged((updates, settings) => {
+    if ('nativeChatAppshotEnabled' in updates || 'nativeChatAppshotShortcut' in updates) {
+      controller.apply(settings)
+    }
+  })
+  const cancel = (): void => controller.cancel()
+  powerMonitor.on('lock-screen', cancel)
+  powerMonitor.on('suspend', cancel)
+  app.once('will-quit', () => {
+    stop()
+    powerMonitor.off('lock-screen', cancel)
+    powerMonitor.off('suspend', cancel)
+    controller.dispose()
+  })
+}

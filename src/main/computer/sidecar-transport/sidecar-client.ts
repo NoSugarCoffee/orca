@@ -43,7 +43,7 @@ export function createDesktopPicker(signal: AbortSignal) {
   }
   signal.addEventListener('abort', close, { once: true })
   return {
-    pick: (requester: string) => picker.pick(requester, signal),
+    pick: (requester: string, mode?: 'window') => picker.pick(requester, signal, mode),
     permitted: () => picker.pickPermitted(signal),
     close
   }

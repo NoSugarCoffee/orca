@@ -30,8 +30,10 @@ private final class SelectionPanel: NSPanel {
     private var reply: PickReply?
     private var selected: SelectionView?
     private var timer: Task<Void, Never>?
+    // Window mode preselects the frontmost window of another app and attaches it on Return.
+    fileprivate var windowMode = false
 
-    nonisolated static func request(_ requester: String) throws -> [String: Any] {
+    nonisolated static func request(_ requester: String, window: Bool = false) throws -> [String: Any] {
         guard DesktopTargets.permitted() else {
             throw ProviderError.coded("permission_denied", "Grant Orca Computer Use Accessibility and Screen Recording access in System Settings.")
         }
@@ -44,6 +46,7 @@ private final class SelectionPanel: NSPanel {
             let picker = DesktopPicker()
             active = picker
             picker.reply = reply
+            picker.windowMode = window
             picker.start(requester)
         }
         return reply.wait()
@@ -75,6 +78,7 @@ private final class SelectionPanel: NSPanel {
             if screen.frame.contains(NSEvent.mouseLocation) { panel.makeKey() }
         }
         if panels.isEmpty { cancel(); return }
+        if windowMode { preselectFrontmostWindow() }
         timer = Task { [weak self] in
             try? await Task.sleep(for: .seconds(20))
             if !Task.isCancelled { self?.cancel() }
@@ -106,6 +110,24 @@ private final class SelectionPanel: NSPanel {
 
     @objc func cancel() { finish(["kind": "cancelled"]) }
 
+    private func preselectFrontmostWindow() {
+        guard let app = NSWorkspace.shared.frontmostApplication, app.processIdentifier != getpid(),
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+                as? [[String: Any]],
+              let info = windows.first(where: {
+                ($0[kCGWindowOwnerPID as String] as? pid_t) == app.processIdentifier && ($0[kCGWindowLayer as String] as? Int) == 0
+              }),
+              let raw = info[kCGWindowBounds as String] as? NSDictionary,
+              let bounds = CGRect(dictionaryRepresentation: raw),
+              let view = panels.compactMap({ $0.contentView as? SelectionView }).first(where: { CGDisplayBounds($0.displayID).contains(bounds) })
+        else {
+            (panels.first?.contentView as? SelectionView)?.show("No capturable window in front. Click or drag to choose one.")
+            return
+        }
+        select(view)
+        view.preselect(bounds)
+    }
+
     func finish(_ result: [String: Any]) {
         guard let reply else { return }
         self.reply = nil
@@ -135,6 +157,32 @@ private final class SelectionPanel: NSPanel {
     private var notice: String?
     private var nextHover = Date.distantPast
     private var display: CGRect { CGDisplayBounds(displayID) }
+
+    func show(_ text: String) {
+        notice = text
+        needsDisplay = true
+    }
+
+    func preselect(_ bounds: CGRect) {
+        guard let picker else { return }
+        resolving = true
+        selection = bounds
+        show("Checking window…")
+        let point = CGPoint(x: bounds.midX, y: bounds.midY)
+        picker.work = Task {
+            let hit = await picker.targets.select(at: point, region: bounds, display: display)
+            guard !Task.isCancelled else { return }
+            resolving = false
+            target = hit
+            selection = hit?.rect
+            show(hit == nil ? "This window is protected or covered. Click or drag to choose another area." : nil)
+        }
+    }
+
+    private func show(_ text: String?) {
+        notice = text
+        needsDisplay = true
+    }
 
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
@@ -210,7 +258,13 @@ private final class SelectionPanel: NSPanel {
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 53 { picker?.cancel(); return }
         guard let picker, !picker.capturing, !event.isARepeat, let target,
-              let key = event.charactersIgnoringModifiers?.lowercased(), ["t", "i", "o"].contains(key) else { return }
+              var key = event.charactersIgnoringModifiers?.lowercased() else { return }
+        if picker.windowMode {
+            // Image only: no element text or OCR in window mode.
+            guard event.keyCode == 36 || key == "i" else { return }
+            key = "i"
+        }
+        guard ["t", "i", "o"].contains(key) else { return }
         picker.capturing = true
         notice = "Reading selection…"
         needsDisplay = true
@@ -236,7 +290,12 @@ private final class SelectionPanel: NSPanel {
     }
 
     private func capture(_ target: DesktopSelection, ocr: Bool, picker: DesktopPicker) async {
-        guard let scale = window?.backingScaleFactor, let crop = DesktopCrop(target.rect, display: display, scale: scale) else {
+        guard var scale = window?.backingScaleFactor else { return }
+        if picker.windowMode {
+            // Fit a whole window into the crop's pixel budget instead of refusing it.
+            scale = DesktopCrop.fittingScale(target.rect.size, preferred: scale)
+        }
+        guard let crop = DesktopCrop(target.rect, display: display, scale: scale) else {
             notice = "Choose a smaller area within this display."
             return
         }
@@ -267,8 +326,8 @@ private final class SelectionPanel: NSPanel {
                 picker.finish(["kind": "text", "text": text])
             } else {
                 guard let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]),
-                      png.count <= 720 * 1024 else {
-                    notice = "Image exceeds 720 KiB. Choose a smaller area."
+                      png.count <= (picker.windowMode ? 8 * 1024 * 1024 : 720 * 1024) else {
+                    notice = picker.windowMode ? "Window image is too large. Drag a smaller area." : "Image exceeds 720 KiB. Choose a smaller area."
                     return
                 }
                 picker.finish(["kind": "image", "width": image.width, "height": image.height, "png": png.base64EncodedString()])
@@ -290,7 +349,9 @@ private final class SelectionPanel: NSPanel {
             outline.lineWidth = 2
             outline.stroke()
         }
-        let instruction = target == nil ? "Click an element or drag an area" :
+        let instruction = picker?.windowMode == true
+            ? (target == nil ? "Click a window or drag an area" : "Return  Attach to chat")
+            : target == nil ? "Click an element or drag an area" :
             (target?.clicked == true ? "T  Element text     I  Image     O  Local OCR" : "I  Image     O  Local OCR")
         let text = "Orca  ·  \(requester)\n\(notice ?? instruction)     Esc  Cancel"
         let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.preferredFont(forTextStyle: .headline), .foregroundColor: NSColor.labelColor]

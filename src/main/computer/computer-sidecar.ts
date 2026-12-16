@@ -67,7 +67,7 @@ async function dispatch(method: string, params: Record<string, unknown>): Promis
       ) {
         throw new RuntimeClientError('unsupported_capability', 'Desktop picker unavailable')
       }
-      return provider.desktopPick(params.requester)
+      return provider.desktopPick(params.requester, params.mode === 'window' ? 'window' : undefined)
     }
     case 'capabilities': {
       return withTreeDiffCapability(await provider.capabilities())
