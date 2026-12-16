@@ -1,0 +1,29 @@
+src/main/plugins/desktop/plugin-desktop-commands.ts
+  s_22b56b1efd2c2b::t_c6cbe884d8d544 168-169,175-182,185,189-201,241-249
+src/main/plugins/logging/plugin-audit-log.ts
+  s_22b56b1efd2c2b::t_c6cbe884d8d544 13,49-52
+src/main/plugins/workers/host-api/plugin-host-method-bind.ts
+  s_22b56b1efd2c2b::t_c6cbe884d8d544 15-19,22-23,33,47-50,56-61,81-87
+src/main/plugins/workers/host-api/plugin-host-methods.ts
+  s_22b56b1efd2c2b::t_c6cbe884d8d544 14,88,143-150,153-159
+src/shared/plugins/workers/plugin-host-api-reference-doc.ts
+  s_22b56b1efd2c2b::t_c6cbe884d8d544 72-73
+src/main/plugins/desktop/plugin-desktop-selection.ts
+  s_22b56b1efd2c2b::t_c6cbe884d8d544 15-16,47-49,54-56,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "4f0acb5fa3474af3819cefd18dc4b92683023973",
+  "prompts": {},
+  "sessions": {
+    "s_22b56b1efd2c2b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27fb2-d43e-7df3-9bf1-7b3e9b736083",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "NoSugarCoffee <25247325+NoSugarCoffee@users.noreply.github.com>"
+    }
+  }
+}
