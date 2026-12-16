@@ -1,0 +1,27 @@
+src/main/plugins/desktop/plugin-desktop-shortcut-storage.test.ts
+  s_4babe11baad50e::t_b34b26df6753f8 1-32
+examples/plugins/desktop-selection/README.md
+  s_4babe11baad50e::t_414dd8e17e38f1 13-18
+src/main/plugins/desktop/plugin-desktop-shortcut-storage.ts
+  s_4babe11baad50e::t_937faf7aa955e6 1,26,35-38,42-44,51-56,63-66,76-87,90-106,111-114
+  s_4babe11baad50e::t_b34b26df6753f8 24,29,39-41,45-50,57-61,107
+src/main/plugins/desktop/plugin-desktop-shortcuts.ts
+  s_4babe11baad50e::t_b34b26df6753f8 27,45,115,130-131,143-148
+  s_4babe11baad50e::t_937faf7aa955e6 139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "bfe213676da7a5f7e43c5052f2cdab183e1c5bbf",
+  "prompts": {},
+  "sessions": {
+    "s_4babe11baad50e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27fd6-b643-73b1-af7e-533eb0447b79",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "NoSugarCoffee <25247325+NoSugarCoffee@users.noreply.github.com>"
+    }
+  }
+}
