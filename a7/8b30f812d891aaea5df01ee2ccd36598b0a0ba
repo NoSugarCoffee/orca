@@ -1,0 +1,20 @@
+src/main/plugins/desktop/plugin-floating-panel.ts
+  s_4babe11baad50e::t_79d4e11dc1e06a 125-128,130,143,181-183,185-196
+  s_4babe11baad50e::t_56fbc91396a82c 172-177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "a78b30f812d891aaea5df01ee2ccd36598b0a0ba",
+  "prompts": {},
+  "sessions": {
+    "s_4babe11baad50e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27fd6-b643-73b1-af7e-533eb0447b79",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "NoSugarCoffee <25247325+NoSugarCoffee@users.noreply.github.com>"
+    }
+  }
+}
