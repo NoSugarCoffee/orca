@@ -1,0 +1,23 @@
+src/main/ai-vault/listing/session-list-cache-generation.ts
+  s_1f58ffa5a8ec46::t_d834d00dce33da 1-9
+src/main/plugins/workers/host-api/plugin-agent-history.ts
+  s_1f58ffa5a8ec46::t_d834d00dce33da 11
+src/main/ai-vault/listing/cached-session-list.ts
+  s_1f58ffa5a8ec46::t_d834d00dce33da 21-23,92,151,231,235
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "b7141a140bf9117984af328e5d9244ca405d8a8e",
+  "prompts": {},
+  "sessions": {
+    "s_1f58ffa5a8ec46": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27d20-c6d9-7353-813d-9752c3eb6eff",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "NoSugarCoffee <25247325+NoSugarCoffee@users.noreply.github.com>"
+    }
+  }
+}
