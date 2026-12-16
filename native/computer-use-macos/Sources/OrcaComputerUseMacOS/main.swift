@@ -5891,7 +5891,9 @@ private func handleRequest(
                 result = DesktopTargets.permitted()
             } else {
                 let requester = try requiredString(request.params ?? [:], "requester")
-                result = try DesktopPicker.request(requester)
+                var window = false
+                if case .string("window")? = request.params?["mode"] { window = true }
+                result = try DesktopPicker.request(requester, window: window)
             }
         } else {
             result = try provider.handle(method: request.method, params: request.params ?? [:])

@@ -13,4 +13,15 @@ final class DesktopCropTests: XCTestCase {
         XCTAssertNil(DesktopCrop(screen, display: screen, scale: 2))
         XCTAssertNil(DesktopCrop(CGRect(x: -40, y: 0, width: 0.1, height: 2), display: screen, scale: 1))
     }
+
+    func testWholeWindowFitsPixelBudgetAtReducedScale() throws {
+        let screen = CGRect(x: 0, y: 0, width: 1728, height: 1117)
+        let window = CGRect(x: 0, y: 25, width: 1728, height: 1080)
+        XCTAssertNil(DesktopCrop(window, display: screen, scale: 2))
+        let scale = DesktopCrop.fittingScale(window.size, preferred: 2)
+        XCTAssertLessThan(scale, 2)
+        let crop = try XCTUnwrap(DesktopCrop(window, display: screen, scale: scale))
+        XCTAssertLessThanOrEqual(crop.width * crop.height, 4_194_304)
+        XCTAssertEqual(DesktopCrop.fittingScale(CGSize(width: 400, height: 300), preferred: 2), 2)
+    }
 }

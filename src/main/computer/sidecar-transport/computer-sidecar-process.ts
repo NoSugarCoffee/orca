@@ -93,8 +93,8 @@ export class ComputerSidecarProcess {
     return result
   }
 
-  pick(requester: string, signal: AbortSignal): Promise<unknown> {
-    return this.send('desktopPick', { requester }, signal)
+  pick(requester: string, signal: AbortSignal, mode?: 'window'): Promise<unknown> {
+    return this.send('desktopPick', mode ? { requester, mode } : { requester }, signal)
   }
 
   async pickPermitted(signal: AbortSignal): Promise<boolean> {
