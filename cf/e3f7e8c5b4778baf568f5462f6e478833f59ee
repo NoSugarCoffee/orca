@@ -1,0 +1,19 @@
+native/computer-use-macos/Sources/OrcaComputerUseMacOS/DesktopTarget.swift
+  s_22b56b1efd2c2b::t_473d63374559de 8-9,34,47,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "cfe3f7e8c5b4778baf568f5462f6e478833f59ee",
+  "prompts": {},
+  "sessions": {
+    "s_22b56b1efd2c2b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27fb2-d43e-7df3-9bf1-7b3e9b736083",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "NoSugarCoffee <25247325+NoSugarCoffee@users.noreply.github.com>"
+    }
+  }
+}
