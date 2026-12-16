@@ -1,0 +1,19 @@
+src/renderer/src/components/plugins/view/plugin-view-ipc-bridge.ts
+  s_cbde96467b157b::t_7d8cc50a4c27b1 2,35-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "76c7a4262611f7e63e9150364fd66af8a537d93a",
+  "prompts": {},
+  "sessions": {
+    "s_cbde96467b157b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f7a-26c4-7de2-8cfe-46e46f3ace1a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "NoSugarCoffee <25247325+NoSugarCoffee@users.noreply.github.com>"
+    }
+  }
+}
