@@ -1,0 +1,19 @@
+examples/plugins/desktop-selection/panel.html
+  s_22b56b1efd2c2b::t_e07735e8699f46 32-36,54,63,68-76,83,85-86,95,100,116,125-126,131-136,145,149-150,154-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "1b3bf529ccf90afa9dcdb727f5568e8810686e24",
+  "prompts": {},
+  "sessions": {
+    "s_22b56b1efd2c2b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27fb2-d43e-7df3-9bf1-7b3e9b736083",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "NoSugarCoffee <25247325+NoSugarCoffee@users.noreply.github.com>"
+    }
+  }
+}
