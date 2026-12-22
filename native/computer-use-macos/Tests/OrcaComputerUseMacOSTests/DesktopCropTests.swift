@@ -14,14 +14,15 @@ final class DesktopCropTests: XCTestCase {
         XCTAssertNil(DesktopCrop(CGRect(x: -40, y: 0, width: 0.1, height: 2), display: screen, scale: 1))
     }
 
-    func testWholeWindowFitsPixelBudgetAtReducedScale() throws {
-        let screen = CGRect(x: 0, y: 0, width: 1728, height: 1117)
-        let window = CGRect(x: 0, y: 25, width: 1728, height: 1080)
-        XCTAssertNil(DesktopCrop(window, display: screen, scale: 2))
-        let scale = DesktopCrop.fittingScale(window.size, preferred: 2)
-        XCTAssertLessThan(scale, 2)
-        let crop = try XCTUnwrap(DesktopCrop(window, display: screen, scale: scale))
-        XCTAssertLessThanOrEqual(crop.width * crop.height, 4_194_304)
+    func testWholeWindowFitsChatImageLimits() throws {
+        for size in [CGSize(width: 1728, height: 1080), CGSize(width: 3440, height: 1415), CGSize(width: 1080, height: 5120)] {
+            let screen = CGRect(origin: .zero, size: CGSize(width: size.width, height: size.height + 25))
+            let window = CGRect(origin: CGPoint(x: 0, y: 25), size: size)
+            let scale = DesktopCrop.fittingScale(size, preferred: 2)
+            let crop = try XCTUnwrap(DesktopCrop(window, display: screen, scale: scale))
+            XCTAssertLessThanOrEqual(max(crop.width, crop.height), 2000)
+            XCTAssertGreaterThanOrEqual(max(crop.width, crop.height), 1998)
+        }
         XCTAssertEqual(DesktopCrop.fittingScale(CGSize(width: 400, height: 300), preferred: 2), 2)
     }
 }

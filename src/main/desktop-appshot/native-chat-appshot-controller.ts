@@ -18,7 +18,7 @@ export type NativeChatAppshotDeps = {
   unregister: (accelerator: string) => void
   /** Opens the helper's window picker; resolves with its raw result. Aborting closes the overlay. */
   pick: (signal: AbortSignal) => Promise<unknown>
-  /** Delivers to the main window; false when there is none to take it. */
+  /** Delivers to the window used last; false when there is none to take it. */
   send: (payload: NativeChatAppshotPayload) => boolean
 }
 
@@ -56,10 +56,10 @@ export class NativeChatAppshotController {
     }
   }
 
-  /** Closes an open picker without attaching anything (lock, suspend, quit, or disable). */
+  /** Closes an open picker without attaching anything (lock, suspend, quit, or disable). It counts as
+   *  running until its pick settles, so a quick second press never opens a second picker beside it. */
   cancel(): void {
     this.running?.abort()
-    this.running = null
   }
 
   dispose(): void {
@@ -91,9 +91,7 @@ export class NativeChatAppshotController {
         this.deps.send({ kind: 'unavailable', reason: unavailableReason(error) })
       }
     } finally {
-      if (this.running === controller) {
-        this.running = null
-      }
+      this.running = null
     }
   }
 }

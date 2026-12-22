@@ -66,5 +66,5 @@ export async function receiveNativeChatAppshot(
 }
 
 export function installNativeChatAppshotIntake(): (() => void) | undefined {
-  return window.api.nativeChat.onAppshot?.((payload) => void receiveNativeChatAppshot(payload))
+  return window.api.nativeChat?.onAppshot?.((payload) => void receiveNativeChatAppshot(payload))
 }

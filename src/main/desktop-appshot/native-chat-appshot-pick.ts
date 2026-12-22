@@ -1,9 +1,13 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { NativeChatAppshotPayload } from '../../shared/native-chat/appshot/native-chat-appshot'
+import {
+  AGENT_IMAGE_MAX_BYTES,
+  AGENT_IMAGE_MAX_LONG_EDGE
+} from '../../shared/clipboard/clipboard-image'
 
-/** Window-mode PNGs may be larger than plugin picks (720 KiB); the helper caps them at 8 MiB. */
-const MAX_PNG_BASE64 = Math.ceil((8 * 1024 * 1024) / 3) * 4
+/** The helper draws a window within the limits a chat image is saved under (`DesktopCrop`). */
+const MAX_PNG_BASE64 = Math.ceil(AGENT_IMAGE_MAX_BYTES / 3) * 4
 
 const appshotPickResult = lazyZodSchema(() =>
   z.union([
@@ -11,8 +15,8 @@ const appshotPickResult = lazyZodSchema(() =>
     z.strictObject({
       kind: z.literal('image'),
       png: z.string().min(1).max(MAX_PNG_BASE64),
-      width: z.number().int().positive().max(4096),
-      height: z.number().int().positive().max(4096)
+      width: z.number().int().positive().max(AGENT_IMAGE_MAX_LONG_EDGE),
+      height: z.number().int().positive().max(AGENT_IMAGE_MAX_LONG_EDGE)
     })
   ])
 )

@@ -1,15 +1,16 @@
 import { app, globalShortcut, powerMonitor } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
-import { mainWindowWebContents } from '../window/app-window-registry'
+import { focusedFullWindow } from '../window/app-window-registry'
 import { isBackgroundLaunch } from '../window/activation/foreground-activation-policy'
 import {
   NATIVE_CHAT_APPSHOT_CHANNEL,
+  nativeChatAppshotSupported,
   type NativeChatAppshotPayload
 } from '../../shared/native-chat/appshot/native-chat-appshot'
 import { NativeChatAppshotController } from './native-chat-appshot-controller'
 
 const supported = (): boolean =>
-  process.platform === 'darwin' && Number(process.getSystemVersion().split('.')[0]) >= 14
+  nativeChatAppshotSupported(process.platform, process.getSystemVersion())
 
 async function pickWindow(signal: AbortSignal): Promise<unknown> {
   const { hasMacOSComputerUseExecutable } =
@@ -26,8 +27,9 @@ async function pickWindow(signal: AbortSignal): Promise<unknown> {
   }
 }
 
+/** To the window whose chat was used last: another app is in front while a window is picked. */
 function send(payload: NativeChatAppshotPayload): boolean {
-  const contents = mainWindowWebContents()
+  const contents = focusedFullWindow()?.window.webContents
   if (!contents || contents.isDestroyed()) {
     return false
   }

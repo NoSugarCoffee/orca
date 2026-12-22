@@ -71,17 +71,39 @@ describe('NativeChatAppshotController', () => {
     expect(deps.send).not.toHaveBeenCalled()
   })
 
-  it('drops a result that arrives after the pick was cancelled by lock or disable', async () => {
+  it.each<[string, (controller: NativeChatAppshotController) => void]>([
+    ['lock or suspend', (controller) => controller.cancel()],
+    ['disabling Appshot', (controller) => controller.apply({ nativeChatAppshotEnabled: false })],
+    ['quit', (controller) => controller.dispose()]
+  ])('drops a result that arrives after %s closed the picker', async (_name, close) => {
     let finish: (value: unknown) => void = () => {}
     const { controller, deps } = setup({
       pick: vi.fn(() => new Promise((resolve) => (finish = resolve)))
     })
     controller.apply({ nativeChatAppshotEnabled: true })
     const run = controller.trigger()
-    controller.cancel()
+    close(controller)
     finish({ kind: 'image', png: PNG, width: 1, height: 1 })
     await run
     expect(deps.send).not.toHaveBeenCalled()
+  })
+
+  it('opens no second picker until a cancelled one has closed', async () => {
+    const finish: ((value: unknown) => void)[] = []
+    const { controller, deps } = setup({
+      pick: vi.fn(() => new Promise((resolve) => finish.push(resolve)))
+    })
+    controller.apply({ nativeChatAppshotEnabled: true })
+    const first = controller.trigger()
+    controller.cancel()
+    await controller.trigger()
+    expect(deps.pick).toHaveBeenCalledTimes(1)
+    finish[0]({ kind: 'cancelled' })
+    await first
+    const second = controller.trigger()
+    expect(deps.pick).toHaveBeenCalledTimes(2)
+    finish[1]({ kind: 'cancelled' })
+    await second
   })
 
   it.each([

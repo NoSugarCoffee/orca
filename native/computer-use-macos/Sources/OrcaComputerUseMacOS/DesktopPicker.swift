@@ -292,10 +292,10 @@ private final class SelectionPanel: NSPanel {
     private func capture(_ target: DesktopSelection, ocr: Bool, picker: DesktopPicker) async {
         guard var scale = window?.backingScaleFactor else { return }
         if picker.windowMode {
-            // Fit a whole window into the crop's pixel budget instead of refusing it.
+            // Draw a whole window at the size a chat image is saved at instead of refusing it.
             scale = DesktopCrop.fittingScale(target.rect.size, preferred: scale)
         }
-        guard let crop = DesktopCrop(target.rect, display: display, scale: scale) else {
+        guard var crop = DesktopCrop(target.rect, display: display, scale: scale) else {
             notice = "Choose a smaller area within this display."
             return
         }
@@ -325,12 +325,26 @@ private final class SelectionPanel: NSPanel {
                 guard case .verified = await picker.targets.verify(target), !Task.isCancelled else { picker.cancel(); return }
                 picker.finish(["kind": "text", "text": text])
             } else {
-                guard let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]),
-                      png.count <= (picker.windowMode ? 8 * 1024 * 1024 : 720 * 1024) else {
+                var drawn = image
+                var png = NSBitmapImageRep(cgImage: drawn).representation(using: .png, properties: [:])
+                // A photo or video window can still be over the byte limit at that size: draw it smaller.
+                while picker.windowMode, let bytes = png?.count, bytes > DesktopCrop.chatImageMaxBytes, max(crop.width, crop.height) > 800 {
+                    scale *= 0.8
+                    guard let smaller = DesktopCrop(target.rect, display: display, scale: scale) else { break }
+                    crop = smaller
+                    config.sourceRect = crop.source
+                    config.width = crop.width
+                    config.height = crop.height
+                    drawn = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+                    guard drawn.width == crop.width, drawn.height == crop.height,
+                          case .verified = await picker.targets.verify(target), !Task.isCancelled else { picker.cancel(); return }
+                    png = NSBitmapImageRep(cgImage: drawn).representation(using: .png, properties: [:])
+                }
+                guard let png, png.count <= (picker.windowMode ? DesktopCrop.chatImageMaxBytes : 720 * 1024) else {
                     notice = picker.windowMode ? "Window image is too large. Drag a smaller area." : "Image exceeds 720 KiB. Choose a smaller area."
                     return
                 }
-                picker.finish(["kind": "image", "width": image.width, "height": image.height, "png": png.base64EncodedString()])
+                picker.finish(["kind": "image", "width": drawn.width, "height": drawn.height, "png": png.base64EncodedString()])
             }
         } catch {
             notice = "Could not read this area. Try a different selection."

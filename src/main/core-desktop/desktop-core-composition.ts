@@ -269,7 +269,7 @@ export async function composeDesktopCore(
   installFirstWorkRenameHookSubscription(firstWorkRenameDeps(store, runtime))
   installAgentTurnWorktreeActivity()
   await setupMainProcessPlugins(core, store)
-  if (process.platform === 'darwin') {
+  if (process.platform === 'darwin' && !native.isServeMode()) {
     void import('../desktop-appshot/install-native-chat-appshot')
       .then(({ startNativeChatAppshot }) => startNativeChatAppshot(store))
       .catch(() => console.warn('[appshot] unavailable'))

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { nativeChatAppshotPayloadFromPick } from './native-chat-appshot-pick'
 
-const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]).toString('base64')
+const PNG_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0xff, 0x7f, 1]
+const PNG = Buffer.from(PNG_BYTES).toString('base64')
 
 describe('nativeChatAppshotPayloadFromPick', () => {
   it('returns null for a cancelled pick so nothing is attached', () => {
@@ -15,8 +16,12 @@ describe('nativeChatAppshotPayloadFromPick', () => {
       width: 2,
       height: 3
     })
-    expect(payload).toMatchObject({ kind: 'image', width: 2, height: 3 })
-    expect(payload?.kind === 'image' ? payload.png[0] : null).toBe(0x89)
+    expect(payload).toEqual({
+      kind: 'image',
+      png: new Uint8Array(PNG_BYTES),
+      width: 2,
+      height: 3
+    })
   })
 
   it('refuses text picks, non-PNG bytes and oversized dimensions', () => {
