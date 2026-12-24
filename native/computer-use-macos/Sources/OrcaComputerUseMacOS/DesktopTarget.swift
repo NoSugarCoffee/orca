@@ -10,6 +10,7 @@ struct DesktopSelection: Sendable {
     let windowID: CGWindowID
     let pid: pid_t
     let bounds: CGRect
+    let wholeWindow: Bool
 }
 
 // Keep AX references and blocking calls on one executor, off the overlay's main actor.
@@ -25,14 +26,15 @@ actor DesktopTargets {
         return DesktopTarget.hit(point)?.highlight
     }
 
-    func select(at point: CGPoint, region: CGRect?, display: CGRect) -> DesktopSelection? {
+    func select(at point: CGPoint, region: CGRect?, display: CGRect, wholeWindow: Bool = false) -> DesktopSelection? {
         guard Self.permitted(),
               let rect = region ?? DesktopTarget.hit(point)?.highlight,
               !rect.isEmpty, display.contains(rect),
-              let target = DesktopTarget.hit(point, covering: rect),
-              region != nil || target.highlight == rect, Self.permitted() else { return nil }
+              let target = DesktopTarget.hit(point, covering: rect, ignoringOverlays: wholeWindow),
+              region != nil || target.highlight == rect, !wholeWindow || target.bounds == rect,
+              Self.permitted() else { return nil }
         let selection = DesktopSelection(rect: rect, clickPoint: region == nil ? point : nil, windowID: target.windowID,
-                                         pid: target.pid, bounds: target.bounds)
+                                         pid: target.pid, bounds: target.bounds, wholeWindow: wholeWindow)
         selected = (selection.id, target)
         return selection
     }
@@ -46,7 +48,7 @@ actor DesktopTargets {
         let rect = selection.rect
         let point = selection.clickPoint ?? CGPoint(x: rect.midX, y: rect.midY)
         guard Self.permitted(), let (id, target) = selected, id == selection.id,
-              let fresh = DesktopTarget.hit(point, covering: rect),
+              let fresh = DesktopTarget.hit(point, covering: rect, ignoringOverlays: selection.wholeWindow),
               fresh.windowID == target.windowID, fresh.pid == target.pid, fresh.bounds == target.bounds,
               CFEqual(fresh.window, target.window), fresh.allows(rect),
               !selection.clicked || (CFEqual(fresh.element, target.element) && fresh.highlight == rect),
@@ -64,15 +66,17 @@ private struct DesktopTarget {
     let window: AXUIElement
 
     // Use the target app's AX hit test: the system-wide one would find our own overlay.
-    static func hit(_ point: CGPoint, covering selection: CGRect? = nil) -> DesktopTarget? {
+    static func hit(_ point: CGPoint, covering selection: CGRect? = nil, ignoringOverlays: Bool = false) -> DesktopTarget? {
         guard let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
             as? [[String: Any]] else { return nil }
         for info in windows {
             guard !Task.isCancelled, let pid = info[kCGWindowOwnerPID as String] as? pid_t else { return nil }
             if pid == getpid() { continue }
             guard let raw = info[kCGWindowBounds as String] as? NSDictionary,
-                  let bounds = CGRect(dictionaryRepresentation: raw) else { return nil }
-            guard selection.map({ bounds.intersects($0) }) ?? bounds.contains(point) else { continue }
+                  let bounds = CGRect(dictionaryRepresentation: raw),
+                  let layer = info[kCGWindowLayer as String] as? Int else { return nil }
+            guard DesktopWindowStack.decides(bounds: bounds, layer: layer, point: point, selection: selection,
+                                             ignoringOverlays: ignoringOverlays) else { continue }
             guard bounds.contains(point), selection.map(bounds.contains) ?? true,
                   let id = info[kCGWindowNumber as String] as? CGWindowID,
                   let bundle = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier,

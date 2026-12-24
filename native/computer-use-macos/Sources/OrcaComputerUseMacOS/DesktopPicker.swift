@@ -170,7 +170,7 @@ private final class SelectionPanel: NSPanel {
         show("Checking window…")
         let point = CGPoint(x: bounds.midX, y: bounds.midY)
         picker.work = Task {
-            let hit = await picker.targets.select(at: point, region: bounds, display: display)
+            let hit = await picker.targets.select(at: point, region: bounds, display: display, wholeWindow: true)
             guard !Task.isCancelled else { return }
             resolving = false
             target = hit
