@@ -60,7 +60,7 @@ nix profile install github:numtide/llm-agents.nix#orca
 nix profile upgrade orca
 ```
 
-You can also add it declaratively as a flake input (NixOS, Home Manager, or nix-darwin). The package provides `orca-ide` (desktop app) and `orca` (CLI). On NixOS, Linux computer use needs `services.gnome.at-spi2-core.enable = true;`. Updates come from the flake rather than the in-app updater — see [How updating works](#how-updating-works).
+You can also add it declaratively as a flake input (NixOS, Home Manager, or nix-darwin). The package provides `orca-ide` (desktop app) and `orca` (CLI). On NixOS, Linux computer use needs `services.gnome.at-spi2-core.enable = true;`. Updates come from `nix profile upgrade orca` or updating your flake input, not the in-app updater (on Linux, Orca treats Nix derivations as distro-managed — see [How updating works](#how-updating-works)).
 
 ## First launch
 
